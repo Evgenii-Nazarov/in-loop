@@ -1,0 +1,24 @@
+LOOPED IN — Task Reference  (CSV Source of Truth),,,,,,,,,,,,,,
+cost_usd = fixed upfront cost.   wager_pct = fraction of balance wagered at runtime (Day Trading only).   income_base_usd 0 = no earnings.   Payout = income_base_usd × (income_multiplier + skillLevel×multiplier_skill_bonus + booksRead×multiplier_book_bonus),,,,,,,,,,,,,,
+id,task_name,category,cost_usd,wager_pct,multiplier_skill_bonus,multiplier_book_bonus,sanity_delta,time_minutes,is_optional,min_balance_gate,unlock_day,removed_day,outcome_tiers,notes
+1,Half Grilled Cheese,Eat,2.5,0,0,0,5,5,FALSE,0,1,4,—,Removed Day 4 silently.
+2,Full Grilled Cheese,Eat,4,0,0,0,10,5,FALSE,0,1,6,—,Removed Day 6 silently.
+3,Burger,Eat,8,0,0,0,15,8,FALSE,0,4,0,—,Unlocks Day 4.
+4,Potato Salad,Eat,5.5,0,0,0,12,6,TRUE,0,1,0,—,Optional.
+5,Simple Pizza,Eat,10,0,0,0,18,8,FALSE,0,6,0,—,Unlocks Day 6.
+6,Advanced Pizza,Eat,18,0,0,0,25,10,FALSE,0,10,0,—,Best food restore.
+7,Water,Drink,0,0,0,0,1,2,FALSE,0,1,5,—,Free. Removed Day 5 silently.
+8,Herbal Tea,Drink,1.5,0,0,0,4,3,FALSE,0,2,0,—,Cheap calm restore.
+9,Coffee,Drink,3.5,0,0,0,6,3,FALSE,0,4,0,—,Restores +6 now.
+10,Sleep on Sofa,Relax,0,0,0,0,20,30,FALSE,0,6,0,—,Unlocks Day 6.
+11,Watch TV,Relax,0.5,0,0,0,15,20,FALSE,0,1,0,—,$0.50 electricity. 15% horror event chance.
+12,Meditate,Relax,0,0,0,0,18,25,TRUE,0,7,0,—,Requires no active horror events.
+13,Wash Face,Relax,0,0,0,0,8,5,FALSE,0,3,0,—,Quick free restore.
+14,Take Shower,Relax,1.2,0,0,0,22,15,FALSE,0,8,0,—,$1.20 water bill.
+15,Work on Laptop,Money,0,0,0.1,0.02,-12,90,FALSE,0,1,0,"[{""chance"":1.0,""payout"":100}]",Guaranteed. Payout = outcome_tiers[0].payout x multiplier.
+16,Selling Calls,Money,0,0,0,0,-18,45,FALSE,0,3,0,"[{""chance"":0.40,""payout"":300},{""chance"":0.60,""payout"":100}]",Base rates in outcome_tiers. Skill/book bonuses applied at runtime.
+17,Day Trading,Money,0,0.3,0,0,-20,30,FALSE,500,7,0,"[{""chance"":0.50,""payout_pct"":0},{""chance"":0.15,""payout_pct"":-0.50},{""chance"":0.10,""payout_pct"":-0.90},{""chance"":0.15,""payout_pct"":0.50},{""chance"":0.10,""payout_pct"":0.90}]",Wagers wager_pct of balance. Gate $500.
+18,Scratch a Scratcher,Money,2,0,0,0,-8,5,FALSE,10,4,0,"[{""chance"":0.20,""payout"":0},{""chance"":0.50,""payout"":1},{""chance"":0.20,""payout"":5},{""chance"":0.10,""payout"":20}]",Costs $2. Gate $10.
+19,Learn a New Skill,Money,0,0,0,0,-15,60,TRUE,0,5,0,—,No income. On complete: skillLevel+1.
+20,Read a Book,Money,0,0,0,0,-5,40,TRUE,0,2,0,—,No income. On complete: booksRead+1.
+↑ descriptions,Display name shown to player,Eat / Drink / Relax / Money,Fixed money deducted when task starts. 0 if free.,Fraction of currentBalance wagered at runtime. 0 if not wager-based. Day Trading = 0.30.,Added to base payout per skillLevel. 0 if unaffected.,Added to base payout per booksRead. 0 if unaffected.,"Sanity change on completion. Positive = restore, negative = drain.",In-game minutes to complete.,TRUE = player can skip. FALSE = required when available.,Hidden unless currentBalance >= this. 0 = no gate.,Day this task first becomes available.,Day silently removed. 0 = never removed.,"JSON array of outcomes. Scratcher/Calls: {""chance"":float,""payout"":float}. Trading: {""chance"":float,""payout_pct"":float}. Work on Laptop: [{""chance"":1.0,""payout"":300}]. — for tasks with no income.",Dev notes. Strip before shipping.

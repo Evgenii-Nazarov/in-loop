@@ -1,0 +1,62 @@
+# Unity generated folders
+Library/
+Temp/
+Obj/
+Build/
+Builds/
+Logs/
+UserSettings/
+MemoryCaptures/
+Recordings/
+
+# Large asset packs (not needed in git)
+Assets/Assets/
+
+# TextMesh Pro - Package-generated files (regenerate automatically)
+Assets/TextMesh Pro/Examples & Extras/
+Assets/TextMesh Pro/Fonts/
+Assets/TextMesh Pro/Shaders/
+
+# Visual Studio / Rider
+.vs/
+.vscode/
+.idea/
+*.csproj
+*.sln
+*.slnx
+
+# OS generated
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Unity specific
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+sysinfo.txt
+*.apk
+*.unitypackage
+*.app
+
+# Crashes and logs
+*.stackdump
+*.log
+TestResults.xml
+TestLog.txt
+
+# Documentation (optional - uncomment if you don't want to push docs)
+# *.md
+# *.csv
+# *.xlsx
+
+# Scenes backup
+*.unity.backup
+*.prefab.backup
+
+# Timeline
+*.playable
