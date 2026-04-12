@@ -1,6 +1,7 @@
 using UnityEngine;
 using TMPro;
 using LoopedIn.Core;
+using LoopedIn.Data;
 
 namespace LoopedIn.UI
 {
@@ -14,33 +15,32 @@ namespace LoopedIn.UI
         [SerializeField] private TextMeshProUGUI _targetText;
 
         [Header("Colors")]
-        [SerializeField] private Color _normalColor = Color.white;
-        [SerializeField] private Color _targetReachedColor = Color.green;
+        [SerializeField] private Color _normalColor = GameColors.BalanceNormal;
+        [SerializeField] private Color _targetReachedColor = GameColors.BalanceTargetReached;
 
         private const float TARGET_BALANCE = 700f;
 
         private void OnEnable()
         {
-            if (GameManager.Instance != null)
-            {
-                GameManager.Instance.OnBalanceChanged += HandleBalanceChanged;
-            }
-        }
-
-        private void OnDisable()
-        {
-            if (GameManager.Instance != null)
-            {
-                GameManager.Instance.OnBalanceChanged -= HandleBalanceChanged;
-            }
+            // Subscribe in Start instead - OnEnable runs before GameManager.Awake
         }
 
         private void Start()
         {
-            // Initial display
+            Debug.Log($"FinancialUI.Start - GameManager.Instance is: {(GameManager.Instance == null ? "NULL" : "EXISTS")}");
+
+            // Subscribe to events
             if (GameManager.Instance != null)
             {
+                Debug.Log("FinancialUI: Successfully subscribed to OnBalanceChanged");
+                GameManager.Instance.OnBalanceChanged += HandleBalanceChanged;
+
+                // Initial display
                 UpdateBalanceDisplay(GameManager.Instance.CurrentBalance);
+            }
+            else
+            {
+                Debug.LogError("FinancialUI: GameManager.Instance is NULL - cannot subscribe!");
             }
 
             // Set target display
@@ -52,6 +52,7 @@ namespace LoopedIn.UI
 
         private void HandleBalanceChanged(float newBalance)
         {
+            Debug.Log($"FinancialUI.HandleBalanceChanged called with balance: {newBalance}");
             UpdateBalanceDisplay(newBalance);
         }
 
@@ -60,7 +61,7 @@ namespace LoopedIn.UI
             if (_balanceText == null)
                 return;
 
-            _balanceText.text = $"£{balance:F2}";
+            _balanceText.text = $"Balance: £{balance:F2}";
 
             // Change color when target reached
             _balanceText.color = balance >= TARGET_BALANCE ? _targetReachedColor : _normalColor;

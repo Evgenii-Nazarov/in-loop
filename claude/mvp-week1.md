@@ -1,15 +1,103 @@
-# Looped In - MVP Week 1 Design
+# Looped In — Week 1 Feature Scope
 
-## 🎯 MVP Scope: 7 Days Only
+## Objective
 
-**What We're Building:** A focused, achievable first game. Survive 7 days in a single room, complete daily tasks to earn £700, manage sanity as subtle horror builds.
+Survive 7 days in a single room, earn £700, keep sanity above 0.
 
-**Why Week 1 Only:**
-- ✅ **Achievable** - Ship your first game in 3 months
-- ✅ **Learn fundamentals** - Core Unity concepts without overwhelming complexity
-- ✅ **Validate concept** - Test if the loop is fun before scaling
-- ✅ **Build confidence** - Finish and release something
-- ✅ **Expand later** - If players love it, add Week 2, Month 2, etc.
+---
+
+## Core Game Loop
+
+1. Wake up → TodoList shows current task
+2. Walk to object → Press E → Activity executes
+3. Day 1: forced tutorial order. Day 2+: free-form, player chooses when to sleep
+4. Sleep → Next day begins
+5. Day 7 ends → Win (£700 + sanity > 0) or Lose
+
+---
+
+## Day Structure
+
+| Day | Mode | Notes |
+|-----|------|-------|
+| 1 | Tutorial | Fixed slot order: Drink → Money → Eat → Free Time → Sleep |
+| 2 | FreeForm | Hint shown, 360 min budget |
+| 3 | FreeForm | Last day with free Water |
+| 4 | FreeForm | Water removed, Coffee unlocks |
+| 5 | FreeForm | Horror event: light flicker |
+| 6 | FreeForm | Horror event: shadow figure, Sleep on Sofa unlocks |
+| 7 | FreeForm | Final day |
+
+---
+
+## Activities (Week 1)
+
+| # | Name | Category | Cost | Income | Sanity | Time | Days |
+|---|------|----------|------|--------|--------|------|------|
+| 7 | Water | Drink | £0 | — | +1 | 2 min | 1–4 |
+| 9 | Coffee | Drink | £3.50 | — | +6 | 3 min | 4–7 |
+| 1 | Half Grilled Cheese | Eat | £2.50 | — | +5 | 5 min | 1–7 |
+| 15 | Work on Laptop | Money | £0 | +£100 | -12 | 90 min | 1–7 |
+| 11 | Watch TV | Relax | £0.50 | — | +15 | 20 min | 1–7 |
+| 10 | Sleep on Sofa | Relax | £0 | — | +10 | 30 min | 6–7 |
+| 0 | Go to Bed | Sleep | £0 | — | — | Instant | 1–7 |
+
+---
+
+## Win / Lose Conditions
+
+- **Win:** Balance ≥ £700 by end of Day 7 AND sanity > 0
+- **Lose (sanity):** Sanity reaches 0 at any point
+- **Lose (money):** Day 7 ends with balance < £700
+
+---
+
+## UI Features
+
+- HUD: balance display, sanity bar (color-coded green/yellow/red)
+- TodoList panel: current slot (Tutorial) or activity list + time remaining (FreeForm)
+- Hint text: slot-specific on Day 1, FreeForm hint on Day 2 only (fades after 5s or first interaction)
+- Activity Guide: Tab to open/close, all activities with status indicators, pauses game
+- Interaction prompt: object name, cost, sanity delta, time cost (FreeForm)
+- Lose screen: cinematic overlay, glitch typewriter, Try Again button
+- Victory screen: cinematic overlay, typewriter text, Next Week button
+- Win/Lose buttons support mouse click + Enter/Space (Input System)
+
+---
+
+## Horror Events
+
+| Day | Trigger | Effect |
+|-----|---------|--------|
+| 5 | After working on laptop | Lights flicker 3s, Sanity -10 |
+| 6 | After eating | Shadow figure appears 5s, Sanity -15 |
+
+---
+
+## Debug Keys
+
+| Key | Action |
+|-----|--------|
+| F1 | Complete current slot (Tutorial) |
+| F2 | Advance day |
+| F3 | Add £650 |
+| F4 | Lose 20 sanity |
+| F5 | Trigger flicker event |
+| F6 | Trigger shadow event |
+| F8 | Add 60 minutes (FreeForm only) |
+| Tab | Toggle Activity Guide |
+
+---
+
+## Out of Scope for Week 1
+
+- CSV parsing / dynamic activity loading
+- Outcome tiers (Scratcher, Calls, Day Trading)
+- Skill level / books read system
+- Multiple rooms / scene transitions
+- Save/load
+- Sound design beyond horror stings
+
 
 ---
 

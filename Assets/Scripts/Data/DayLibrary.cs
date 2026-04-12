@@ -35,88 +35,46 @@ namespace LoopedIn.Data
             }
         );
 
-        // DAY 2: Slot order changes
-        // Order: Eat → Money → Drink → Free Time → Sleep
+        // DAY 2: FreeForm - player chooses from available activities
         private static DayConfig Day2 => new DayConfig(
             dayNumber: 2,
-            slots: new SlotConfig[]
-            {
-                new SlotConfig(SlotType.Eat, new[] { ActivityLibrary.HalfSandwich }),
-                new SlotConfig(SlotType.Money, new[] { ActivityLibrary.WorkOnLaptop }),
-                new SlotConfig(SlotType.Drink, new[] { ActivityLibrary.Water }),
-                new SlotConfig(SlotType.FreeTime, new[] { ActivityLibrary.WatchTV }),
-                new SlotConfig(SlotType.Sleep, new[] { ActivityLibrary.GoToBed })
-            }
+            timeBudgetMinutes: 360f,
+            availableActivities: ActivityLibrary.GetActivitiesForDay(2)
         );
 
-        // DAY 3: Last day with free water
-        // Order: Drink → Eat → Money → Free Time → Sleep
+        // DAY 3: FreeForm - last day with free water
         private static DayConfig Day3 => new DayConfig(
             dayNumber: 3,
-            slots: new SlotConfig[]
-            {
-                new SlotConfig(SlotType.Drink, new[] { ActivityLibrary.Water }),
-                new SlotConfig(SlotType.Eat, new[] { ActivityLibrary.HalfSandwich }),
-                new SlotConfig(SlotType.Money, new[] { ActivityLibrary.WorkOnLaptop }),
-                new SlotConfig(SlotType.FreeTime, new[] { ActivityLibrary.WatchTV }),
-                new SlotConfig(SlotType.Sleep, new[] { ActivityLibrary.GoToBed })
-            }
+            timeBudgetMinutes: 360f,
+            availableActivities: ActivityLibrary.GetActivitiesForDay(3)
         );
 
-        // DAY 4: Horror creep - Water removed, Coffee only
-        // Order: Money → Drink → Eat → Free Time → Sleep
+        // DAY 4: FreeForm - water removed, coffee unlocks
         private static DayConfig Day4 => new DayConfig(
             dayNumber: 4,
-            slots: new SlotConfig[]
-            {
-                new SlotConfig(SlotType.Money, new[] { ActivityLibrary.WorkOnLaptop }),
-                new SlotConfig(SlotType.Drink, new[] { ActivityLibrary.Coffee }), // Water gone!
-                new SlotConfig(SlotType.Eat, new[] { ActivityLibrary.HalfSandwich }),
-                new SlotConfig(SlotType.FreeTime, new[] { ActivityLibrary.WatchTV }),
-                new SlotConfig(SlotType.Sleep, new[] { ActivityLibrary.GoToBed })
-            }
+            timeBudgetMinutes: 360f,
+            availableActivities: ActivityLibrary.GetActivitiesForDay(4)
         );
 
-        // DAY 5: First horror event (light flicker)
-        // Order: Eat → Money → Drink → Free Time → Sleep
+        // DAY 5: FreeForm - first horror event (light flicker)
         private static DayConfig Day5 => new DayConfig(
             dayNumber: 5,
-            slots: new SlotConfig[]
-            {
-                new SlotConfig(SlotType.Eat, new[] { ActivityLibrary.HalfSandwich }),
-                new SlotConfig(SlotType.Money, new[] { ActivityLibrary.WorkOnLaptop }),
-                new SlotConfig(SlotType.Drink, new[] { ActivityLibrary.Coffee }),
-                new SlotConfig(SlotType.FreeTime, new[] { ActivityLibrary.WatchTV }),
-                new SlotConfig(SlotType.Sleep, new[] { ActivityLibrary.GoToBed })
-            }
+            timeBudgetMinutes: 360f,
+            availableActivities: ActivityLibrary.GetActivitiesForDay(5)
         );
 
-        // DAY 6: Second horror event (shadow figure)
-        // Order: Drink → Money → Eat → Free Time → Sleep
+        // DAY 6: FreeForm - second horror event (shadow figure), sofa unlocks
         private static DayConfig Day6 => new DayConfig(
             dayNumber: 6,
-            slots: new SlotConfig[]
-            {
-                new SlotConfig(SlotType.Drink, new[] { ActivityLibrary.Coffee }),
-                new SlotConfig(SlotType.Money, new[] { ActivityLibrary.WorkOnLaptop }),
-                new SlotConfig(SlotType.Eat, new[] { ActivityLibrary.HalfSandwich }),
-                new SlotConfig(SlotType.FreeTime, new[] { ActivityLibrary.WatchTV }),
-                new SlotConfig(SlotType.Sleep, new[] { ActivityLibrary.GoToBed })
-            }
+            timeBudgetMinutes: 360f,
+            availableActivities: ActivityLibrary.GetActivitiesForDay(6)
         );
 
-        // DAY 7: Final day - TV removed, Sofa as alternative
-        // Order: Money → Eat → Drink → Free Time → Sleep
+        // DAY 7: FreeForm - final day
         private static DayConfig Day7 => new DayConfig(
             dayNumber: 7,
-            slots: new SlotConfig[]
-            {
-                new SlotConfig(SlotType.Money, new[] { ActivityLibrary.WorkOnLaptop }),
-                new SlotConfig(SlotType.Eat, new[] { ActivityLibrary.HalfSandwich }),
-                new SlotConfig(SlotType.Drink, new[] { ActivityLibrary.Coffee }),
-                new SlotConfig(SlotType.FreeTime, new[] { ActivityLibrary.SleepOnSofa }), // TV gone!
-                new SlotConfig(SlotType.Sleep, new[] { ActivityLibrary.GoToBed })
-            }
+            timeBudgetMinutes: 360f,
+            availableActivities: ActivityLibrary.GetActivitiesForDay(7)
         );
     }
 }

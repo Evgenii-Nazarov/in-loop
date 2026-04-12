@@ -1,7 +1,8 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using LoopedIn.Data;
-using System;
 
 
 namespace LoopedIn.Core
@@ -24,6 +25,11 @@ namespace LoopedIn.Core
         [SerializeField] private int _currentSanity = 100;
         [SerializeField] private int _currentSlot = 0; // Track which slot is unlocked (0-3)
 
+        // Time-based system
+        [SerializeField] private DayMode _currentDayMode = DayMode.Tutorial;
+        [SerializeField] private float _timeRemainingMinutes = 0f;
+        private Dictionary<int, int> _activityCompletionCountsToday = new Dictionary<int, int>();
+
         // Constants
         private const float TARGET_BALANCE = 700f;
         private const int MIN_SANITY = 0;
@@ -39,6 +45,8 @@ namespace LoopedIn.Core
         public event Action<float> OnBalanceChanged;
         public event Action<int> OnSanityChanged;
         public event Action<int> OnSlotUnlocked;
+        public event Action<float> OnTimeChanged;
+        public event Action OnAllActivitiesComplete;
         public event Action OnGameWon;
         public event Action OnGameLost;
 
@@ -48,6 +56,9 @@ namespace LoopedIn.Core
         public int CurrentSanity => _currentSanity;
         public int CurrentSlot => _currentSlot;
         public DayConfig CurrentDayConfig { get; private set; }
+        public DayMode CurrentDayMode => _currentDayMode;
+        public float TimeRemainingMinutes => _timeRemainingMinutes;
+        public bool IsFreeModeDay => _currentDayMode == DayMode.FreeForm;
 
         private void Awake()
         {
@@ -84,6 +95,7 @@ namespace LoopedIn.Core
             _inputActions.Player.DebugAdvanceDay.performed += OnDebugAdvanceDay;
             _inputActions.Player.DebugAddMoney.performed += OnDebugAddMoney;
             _inputActions.Player.DebugLoseSanity.performed += OnDebugLoseSanity;
+            _inputActions.Player.DebugAddTime.performed += OnDebugAddTime;
             _inputActions.Player.Enable();
         }
 
@@ -95,6 +107,7 @@ namespace LoopedIn.Core
                 _inputActions.Player.DebugAdvanceDay.performed -= OnDebugAdvanceDay;
                 _inputActions.Player.DebugAddMoney.performed -= OnDebugAddMoney;
                 _inputActions.Player.DebugLoseSanity.performed -= OnDebugLoseSanity;
+                _inputActions.Player.DebugAddTime.performed -= OnDebugAddTime;
                 _inputActions.Player.Disable();
             }
         }
@@ -119,13 +132,27 @@ namespace LoopedIn.Core
             }
 
             _currentDay++;
-            _currentSlot = 0; // Reset to first slot
+
+            _currentDayMode = (_currentDay == 1) ? DayMode.Tutorial : DayMode.FreeForm;
+
+            if (_currentDayMode == DayMode.Tutorial)
+            {
+                _currentSlot = 0;
+                _timeRemainingMinutes = 0f;
+            }
+            else
+            {
+                _currentSlot = 0;
+                _timeRemainingMinutes = 360f;
+            }
+
+            _activityCompletionCountsToday.Clear();
             LoadDayConfig(_currentDay);
 
             OnDayChanged?.Invoke(_currentDay);
             OnSlotUnlocked?.Invoke(_currentSlot);
 
-            Debug.Log($"Advanced to Day {_currentDay}");
+            Debug.Log($"Advanced to Day {_currentDay} | Mode: {_currentDayMode}");
         }
 
         private void LoadDayConfig(int dayNumber)
@@ -166,6 +193,49 @@ namespace LoopedIn.Core
                 return false;
 
             return slotIndex <= _currentSlot;
+        }
+
+        public void CompleteActivity(Activity activity)
+        {
+            if (_currentDayMode == DayMode.Tutorial)
+            {
+                CompleteCurrentSlot();
+            }
+            else
+            {
+                // Sleep always ends the day immediately in FreeForm
+                if (activity.category == "Sleep")
+                {
+                    Debug.Log("Player chose to sleep - advancing day");
+                    AdvanceDay();
+                    return;
+                }
+
+                _timeRemainingMinutes -= activity.timeMinutes;
+                _activityCompletionCountsToday.TryGetValue(activity.activityID, out int count);
+                _activityCompletionCountsToday[activity.activityID] = count + 1;
+
+                OnTimeChanged?.Invoke(_timeRemainingMinutes);
+
+                Debug.Log($"Completed {activity.name} | Time remaining: {_timeRemainingMinutes:F0} min");
+
+                if (_timeRemainingMinutes <= 0)
+                    EnableSleep();
+            }
+        }
+
+        public int GetActivityCompletionCount(int activityID)
+        {
+            _activityCompletionCountsToday.TryGetValue(activityID, out int count);
+            return count;
+        }
+
+        public bool HasCompletedActivity(int activityID) => GetActivityCompletionCount(activityID) > 0;
+
+        private void EnableSleep()
+        {
+            OnAllActivitiesComplete?.Invoke();
+            Debug.Log("Sleep now available!");
         }
 
         #endregion
@@ -230,6 +300,20 @@ namespace LoopedIn.Core
             OnGameLost?.Invoke();
         }
 
+        public void ResetGameState()
+        {
+            _currentDay = 1;
+            _currentBalance = 0f;
+            _currentSanity = 100;
+            _currentSlot = 0;
+            _currentDayMode = DayMode.Tutorial;
+            _timeRemainingMinutes = 0f;
+            _gameWon = false;
+            _gameLost = false;
+            _activityCompletionCountsToday.Clear();
+            LoadDayConfig(_currentDay);
+        }
+
         #endregion
 
         #region Debug Controls
@@ -256,6 +340,20 @@ namespace LoopedIn.Core
         {
             Debug.Log("F4: Lose 20 sanity");
             ModifySanity(-20);
+        }
+
+        private void OnDebugAddTime(InputAction.CallbackContext context)
+        {
+            if (_currentDayMode == DayMode.FreeForm)
+            {
+                _timeRemainingMinutes += 60f;
+                OnTimeChanged?.Invoke(_timeRemainingMinutes);
+                Debug.Log($"[F8] Added 60 min | Total: {_timeRemainingMinutes:F0} min");
+            }
+            else
+            {
+                Debug.Log("[F8] DebugAddTime ignored — Tutorial mode has no time budget");
+            }
         }
 
         #endregion

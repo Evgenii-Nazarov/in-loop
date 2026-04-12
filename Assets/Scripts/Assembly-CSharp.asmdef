@@ -3,7 +3,9 @@
     "rootNamespace": "LoopedIn",
     "references": [
         "Unity.TextMeshPro",
-        "Unity.InputSystem"
+        "Unity.InputSystem",
+        "StarterAssets",
+        "Cinemachine"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

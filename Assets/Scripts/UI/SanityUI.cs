@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using LoopedIn.Core;
+using LoopedIn.Data;
 
 namespace LoopedIn.UI
 {
@@ -15,18 +16,15 @@ namespace LoopedIn.UI
         [SerializeField] private Image _sanityBar;
 
         [Header("Colors")]
-        [SerializeField] private Color _highSanityColor = Color.green;
-        [SerializeField] private Color _mediumSanityColor = Color.yellow;
-        [SerializeField] private Color _lowSanityColor = Color.red;
+        [SerializeField] private Color _highSanityColor = GameColors.SanityHigh;
+        [SerializeField] private Color _mediumSanityColor = GameColors.SanityMedium;
+        [SerializeField] private Color _lowSanityColor = GameColors.SanityLow;
 
         private const int MAX_SANITY = 100;
 
         private void OnEnable()
         {
-            if (GameManager.Instance != null)
-            {
-                GameManager.Instance.OnSanityChanged += HandleSanityChanged;
-            }
+            // Subscribe in Start instead - OnEnable runs before GameManager.Awake
         }
 
         private void OnDisable()
@@ -39,15 +37,26 @@ namespace LoopedIn.UI
 
         private void Start()
         {
-            // Initial display
+            Debug.Log($"SanityUI.Start - GameManager.Instance is: {(GameManager.Instance == null ? "NULL" : "EXISTS")}");
+
+            // Subscribe to events
             if (GameManager.Instance != null)
             {
+                Debug.Log("SanityUI: Successfully subscribed to OnSanityChanged");
+                GameManager.Instance.OnSanityChanged += HandleSanityChanged;
+
+                // Initial display
                 UpdateSanityDisplay(GameManager.Instance.CurrentSanity);
+            }
+            else
+            {
+                Debug.LogError("SanityUI: GameManager.Instance is NULL - cannot subscribe!");
             }
         }
 
         private void HandleSanityChanged(int newSanity)
         {
+            Debug.Log($"SanityUI.HandleSanityChanged called with sanity: {newSanity}");
             UpdateSanityDisplay(newSanity);
         }
 

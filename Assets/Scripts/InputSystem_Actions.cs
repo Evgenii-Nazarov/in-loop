@@ -72,7 +72,7 @@ using UnityEngine.InputSystem.Utilities;
 /// }
 /// </code>
 /// </example>
-public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
+public partial class @InputSystem_Actions : IInputActionCollection2, IDisposable
 {
     /// <summary>
     /// Provides access to the underlying asset instance.
@@ -222,6 +222,15 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
                     ""name"": ""DebugTriggerShadow"",
                     ""type"": ""Button"",
                     ""id"": ""a1b2c3d4-1111-2222-3333-44445555666b"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""DebugAddTime"",
+                    ""type"": ""Button"",
+                    ""id"": ""f8f8f8f8-0000-0000-0000-000000000008"",
                     ""expectedControlType"": ""Button"",
                     ""processors"": """",
                     ""interactions"": """",
@@ -644,6 +653,17 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""groups"": ""Keyboard&Mouse"",
                     ""action"": ""DebugTriggerShadow"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""f8f8f8f8-0000-0000-0000-100000000008"",
+                    ""path"": ""<Keyboard>/f8"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Keyboard&Mouse"",
+                    ""action"": ""DebugAddTime"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
@@ -1279,6 +1299,7 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
         m_Player_DebugLoseSanity = m_Player.FindAction("DebugLoseSanity", throwIfNotFound: true);
         m_Player_DebugTriggerFlicker = m_Player.FindAction("DebugTriggerFlicker", throwIfNotFound: true);
         m_Player_DebugTriggerShadow = m_Player.FindAction("DebugTriggerShadow", throwIfNotFound: true);
+        m_Player_DebugAddTime = m_Player.FindAction("DebugAddTime", throwIfNotFound: true);
         // UI
         m_UI = asset.FindActionMap("UI", throwIfNotFound: true);
         m_UI_Navigate = m_UI.FindAction("Navigate", throwIfNotFound: true);
@@ -1387,6 +1408,7 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
     private readonly InputAction m_Player_DebugLoseSanity;
     private readonly InputAction m_Player_DebugTriggerFlicker;
     private readonly InputAction m_Player_DebugTriggerShadow;
+    private readonly InputAction m_Player_DebugAddTime;
     /// <summary>
     /// Provides access to input actions defined in input action map "Player".
     /// </summary>
@@ -1459,6 +1481,10 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
         /// </summary>
         public InputAction @DebugTriggerShadow => m_Wrapper.m_Player_DebugTriggerShadow;
         /// <summary>
+        /// Provides access to the underlying input action "Player/DebugAddTime".
+        /// </summary>
+        public InputAction @DebugAddTime => m_Wrapper.m_Player_DebugAddTime;
+        /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
         public InputActionMap Get() { return m_Wrapper.m_Player; }
@@ -1529,6 +1555,9 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
             @DebugTriggerShadow.started += instance.OnDebugTriggerShadow;
             @DebugTriggerShadow.performed += instance.OnDebugTriggerShadow;
             @DebugTriggerShadow.canceled += instance.OnDebugTriggerShadow;
+            @DebugAddTime.started += instance.OnDebugAddTime;
+            @DebugAddTime.performed += instance.OnDebugAddTime;
+            @DebugAddTime.canceled += instance.OnDebugAddTime;
         }
 
         /// <summary>
@@ -1585,6 +1614,9 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
             @DebugTriggerShadow.started -= instance.OnDebugTriggerShadow;
             @DebugTriggerShadow.performed -= instance.OnDebugTriggerShadow;
             @DebugTriggerShadow.canceled -= instance.OnDebugTriggerShadow;
+            @DebugAddTime.started -= instance.OnDebugAddTime;
+            @DebugAddTime.performed -= instance.OnDebugAddTime;
+            @DebugAddTime.canceled -= instance.OnDebugAddTime;
         }
 
         /// <summary>
@@ -1990,6 +2022,13 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnDebugTriggerShadow(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "DebugAddTime" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnDebugAddTime(InputAction.CallbackContext context);
     }
     /// <summary>
     /// Interface to implement callback methods for all input action callbacks associated with input actions defined by "UI" which allows adding and removing callbacks.

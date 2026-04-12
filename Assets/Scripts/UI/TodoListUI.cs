@@ -3,6 +3,7 @@ using UnityEngine.UI;
 using TMPro;
 using LoopedIn.Core;
 using LoopedIn.Data;
+using System.Collections;
 using System.Collections.Generic;
 
 namespace LoopedIn.UI
@@ -17,20 +18,22 @@ namespace LoopedIn.UI
         [SerializeField] private TextMeshProUGUI _dayNumberText;
         [SerializeField] private Transform _slotsContainer;
         [SerializeField] private GameObject _slotPrefab;
+        [SerializeField] private TextMeshProUGUI _hintText;
+
+        private Coroutine _hintCoroutine;
 
         private List<TodoSlot> _activeSlots = new List<TodoSlot>();
 
         private void Start()
         {
-            // Subscribe to GameManager events (must be in Start, not OnEnable, because GameManager.Awake sets Instance)
             if (GameManager.Instance != null)
             {
                 Debug.Log("TodoListUI: Subscribing to GameManager events");
                 GameManager.Instance.OnDayChanged += HandleDayChanged;
                 GameManager.Instance.OnSlotUnlocked += HandleSlotUnlocked;
-                Debug.Log("TodoListUI: Successfully subscribed to OnDayChanged and OnSlotUnlocked");
+                GameManager.Instance.OnTimeChanged += HandleTimeChanged;
+                Debug.Log("TodoListUI: Successfully subscribed to OnDayChanged, OnSlotUnlocked, OnTimeChanged");
 
-                // Initial setup
                 RefreshTodoList();
             }
             else
@@ -41,12 +44,12 @@ namespace LoopedIn.UI
 
         private void OnDestroy()
         {
-            // Unsubscribe from events
             Debug.Log("TodoListUI: OnDestroy called - unsubscribing from events");
             if (GameManager.Instance != null)
             {
                 GameManager.Instance.OnDayChanged -= HandleDayChanged;
                 GameManager.Instance.OnSlotUnlocked -= HandleSlotUnlocked;
+                GameManager.Instance.OnTimeChanged -= HandleTimeChanged;
                 Debug.Log("TodoListUI: Successfully unsubscribed");
             }
         }
@@ -59,22 +62,24 @@ namespace LoopedIn.UI
         private void HandleSlotUnlocked(int slotIndex)
         {
             Debug.Log($"TodoListUI: HandleSlotUnlocked called with slotIndex {slotIndex}");
-            UpdateSlotStates();
+            RefreshTodoList();
+        }
+
+        private void HandleTimeChanged(float timeRemaining)
+        {
+            if (GameManager.Instance != null && GameManager.Instance.IsFreeModeDay && _dayNumberText != null)
+                _dayNumberText.text = $"Day {GameManager.Instance.CurrentDay}/7  |  {timeRemaining:F0} min left";
+
+            // Hide hint on first interaction
+            HideHint();
         }
 
         private void RefreshTodoList()
         {
-            // Clear existing slots
             ClearSlots();
 
-            // Update day number
-            if (_dayNumberText != null)
-            {
-                _dayNumberText.text = $"Day {GameManager.Instance.CurrentDay}/7";
-            }
-
-            // Get current day config
-            DayConfig dayConfig = GameManager.Instance.CurrentDayConfig;
+            var gm = GameManager.Instance;
+            DayConfig dayConfig = gm.CurrentDayConfig;
 
             if (dayConfig == null)
             {
@@ -82,14 +87,76 @@ namespace LoopedIn.UI
                 return;
             }
 
-            // Create slot UI elements
-            for (int i = 0; i < dayConfig.slots.Length; i++)
+            if (gm.IsFreeModeDay)
+                DisplayFreeFormActivities(dayConfig);
+            else
+                DisplayTutorialSlot(dayConfig);
+        }
+
+        private void DisplayTutorialSlot(DayConfig dayConfig)
+        {
+            if (_dayNumberText != null)
+                _dayNumberText.text = $"Day {GameManager.Instance.CurrentDay}/7";
+
+            int currentSlot = GameManager.Instance.CurrentSlot;
+
+            if (_hintText != null && dayConfig.slots != null && currentSlot < dayConfig.slots.Length)
             {
-                CreateSlotUI(dayConfig.slots[i], i);
+                _hintText.text = GetTutorialHint(dayConfig.slots[currentSlot].slotType);
+                _hintText.gameObject.SetActive(true);
             }
 
-            // Update visual states
-            UpdateSlotStates();
+            if (dayConfig.slots != null && currentSlot < dayConfig.slots.Length)
+            {
+                CreateSlotUI(dayConfig.slots[currentSlot], currentSlot);
+                _activeSlots[0].SetUnlocked();
+            }
+        }
+
+        private static string GetTutorialHint(SlotType slotType) => slotType switch
+        {
+            SlotType.Drink => "Find the tap in the kitchen.\nWalk up and press [E] to drink.",
+            SlotType.Money => "Sit down at the laptop.\nPress [E] to start working.",
+            SlotType.Eat => "Head to the kitchen and find your food.\nPress [E] to eat.",
+            SlotType.FreeTime => "Time to relax — find the TV.\nPress [E] to watch.",
+            SlotType.Sleep => "You're done for the day.\nGo to your bed and press [E] to sleep.",
+            _ => "Walk up to the highlighted object\nand press [E] to interact."
+        };
+
+        private void DisplayFreeFormActivities(DayConfig dayConfig)
+        {
+            var gm = GameManager.Instance;
+
+            if (_dayNumberText != null)
+                _dayNumberText.text = $"Day {gm.CurrentDay}/7  |  {gm.TimeRemainingMinutes:F0} min left";
+
+            if (_hintText != null)
+            {
+                if (gm.CurrentDay == 2)
+                {
+                    _hintText.text = "Walk around and interact with objects.\nPress [Tab] to see all activities.";
+                    _hintText.gameObject.SetActive(true);
+                    StartHintTimer();
+                }
+                else
+                {
+                    _hintText.gameObject.SetActive(false);
+                }
+            }
+
+            if (dayConfig.availableActivities == null) return;
+
+            foreach (Activity activity in dayConfig.availableActivities)
+            {
+                // Skip Sleep — it appears separately via sleep button
+                if (activity.category == "Sleep") continue;
+
+                // Reuse the slot prefab: one slot per activity, always unlocked
+                SlotConfig proxy = new SlotConfig(SlotType.FreeTime, new[] { activity });
+                CreateSlotUI(proxy, 0);
+                if (_activeSlots.Count > 0)
+                    _activeSlots[_activeSlots.Count - 1].SetUnlocked();
+            }
         }
 
         private void CreateSlotUI(SlotConfig slotConfig, int slotIndex)
@@ -114,29 +181,30 @@ namespace LoopedIn.UI
             }
         }
 
-        private void UpdateSlotStates()
-        {
-            int currentSlot = GameManager.Instance.CurrentSlot;
-            Debug.Log($"TodoListUI: UpdateSlotStates called. CurrentSlot: {currentSlot}, ActiveSlots count: {_activeSlots.Count}");
 
-            for (int i = 0; i < _activeSlots.Count; i++)
+
+        private void StartHintTimer()
+        {
+            if (_hintCoroutine != null)
+                StopCoroutine(_hintCoroutine);
+            _hintCoroutine = StartCoroutine(HideHintAfterDelay(5f));
+        }
+
+        private IEnumerator HideHintAfterDelay(float seconds)
+        {
+            yield return new WaitForSeconds(seconds);
+            HideHint();
+        }
+
+        private void HideHint()
+        {
+            if (_hintCoroutine != null)
             {
-                if (i < currentSlot)
-                {
-                    Debug.Log($"  Slot {i}: Calling SetCompleted (i < currentSlot)");
-                    _activeSlots[i].SetCompleted();
-                }
-                else if (i == currentSlot)
-                {
-                    Debug.Log($"  Slot {i}: Calling SetUnlocked (i == currentSlot)");
-                    _activeSlots[i].SetUnlocked();
-                }
-                else
-                {
-                    Debug.Log($"  Slot {i}: Calling SetLocked (i > currentSlot)");
-                    _activeSlots[i].SetLocked();
-                }
+                StopCoroutine(_hintCoroutine);
+                _hintCoroutine = null;
             }
+            if (_hintText != null)
+                _hintText.gameObject.SetActive(false);
         }
 
         private void ClearSlots()
@@ -173,12 +241,8 @@ namespace LoopedIn.UI
         /// </summary>
         public TodoSlot GetCurrentSlot()
         {
-            int currentIndex = GameManager.Instance.CurrentSlot;
-            if (currentIndex >= 0 && currentIndex < _activeSlots.Count)
-            {
-                return _activeSlots[currentIndex];
-            }
-            return null;
+            // _activeSlots always contains exactly one item: the current active slot
+            return _activeSlots.Count > 0 ? _activeSlots[0] : null;
         }
     }
 }

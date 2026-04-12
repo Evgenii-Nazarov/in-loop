@@ -25,6 +25,27 @@ namespace LoopedIn.Interaction
 
         private InteractableObject _currentInteractable;
 
+        private bool TryResolvePlayerCamera()
+        {
+            if (_playerCamera != null)
+                return true;
+
+            _playerCamera = Camera.main;
+            if (_playerCamera != null)
+                return true;
+
+            GameObject mainCameraObject = GameObject.Find("Main Camera");
+            if (mainCameraObject != null)
+            {
+                _playerCamera = mainCameraObject.GetComponent<Camera>();
+                if (_playerCamera != null)
+                    return true;
+            }
+
+            _playerCamera = FindFirstObjectByType<Camera>();
+            return _playerCamera != null;
+        }
+
         private void Awake()
         {
             // Initialize input actions
@@ -54,7 +75,7 @@ namespace LoopedIn.Interaction
             // Auto-assign main camera if not set
             if (_playerCamera == null)
             {
-                _playerCamera = Camera.main;
+                TryResolvePlayerCamera();
             }
 
             Debug.Log($"InteractionManager initialized. Camera: {(_playerCamera != null ? _playerCamera.name : "NULL")}, Layer: {_interactableLayer.value}");
@@ -68,12 +89,36 @@ namespace LoopedIn.Interaction
 
         private void Update()
         {
+            // Suppress interaction while Activity Guide is open
+            if (LoopedIn.UI.ActivityGuideUI.IsOpen)
+            {
+                if (_currentInteractable != null)
+                {
+                    _currentInteractable.SetHighlighted(false);
+                    _currentInteractable = null;
+                    HidePrompt();
+                }
+                return;
+            }
+
+            // Suppress interaction while an activity is executing
+            if (Execution.ActivityExecutor.Instance != null && Execution.ActivityExecutor.Instance.IsExecuting)
+            {
+                if (_currentInteractable != null)
+                {
+                    _currentInteractable.SetHighlighted(false);
+                    _currentInteractable = null;
+                    HidePrompt();
+                }
+                return;
+            }
+
             CheckForInteractable();
         }
 
         private void CheckForInteractable()
         {
-            if (_playerCamera == null)
+            if (!TryResolvePlayerCamera())
             {
                 Debug.LogWarning("InteractionManager: Player Camera is null!");
                 return;
