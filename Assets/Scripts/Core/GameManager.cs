@@ -49,6 +49,7 @@ namespace LoopedIn.Core
         public event Action OnAllActivitiesComplete;
         public event Action OnGameWon;
         public event Action OnGameLost;
+        public event Action<int> OnDayTransitionStarted;
 
         // Public Properties
         public int CurrentDay => _currentDay;
@@ -132,6 +133,7 @@ namespace LoopedIn.Core
             }
 
             _currentDay++;
+            OnDayTransitionStarted?.Invoke(_currentDay);
 
             _currentDayMode = (_currentDay == 1) ? DayMode.Tutorial : DayMode.FreeForm;
 

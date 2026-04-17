@@ -46,9 +46,10 @@ Assets/
     Data/              # Activity, ActivityLibrary, ActivityStatusHelper, DayConfig,
                        # DayLibrary, DayMode, GameColors, SlotConfig, SlotType, ActivityType
     UI/                # TodoListUI, TodoSlot, ActivityGuideUI, ActivityCard, FinancialUI, SanityUI,
-               # GameOverUI, VictoryUI
+               # GameOverUI, VictoryUI, DayTransitionUI, CrosshairUI
     Interaction/       # InteractableObject, InteractionManager,
                        # PlayerMovementLocker, ActivityAmbientAudio, TVActivityCinematic (class: ActivityCinematic)
+    Execution/         # ActivityExecutor
     Horror/            # HorrorEventManager
     InputSystem_Actions.cs
   Prefabs/
@@ -183,6 +184,7 @@ _currentDayMode = (_currentDay == 1) ? DayMode.Tutorial : DayMode.FreeForm;
 > - `GameManager.ResetGameState()` resets persistent singleton state before reload.
 > - Win/Lose buttons accept mouse plus Enter/Space using Input System.
 > - `InteractionManager` camera lookup has reload-safe fallbacks.
+> - `CrosshairUI` — center-screen dot that turns green when aimed at a valid interactable. Hidden while Activity Guide is open, during activity execution, and after game ends. Driven by `InteractionManager.IsLookingAtInteractable` (expression-body property, no events). Scene setup: Image (Knob sprite, 8×8) on main Canvas with `CrosshairUI` component attached.
 
 ---
 

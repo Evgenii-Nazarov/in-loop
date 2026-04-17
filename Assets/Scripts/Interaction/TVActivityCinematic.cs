@@ -31,6 +31,14 @@ namespace LoopedIn.Interaction
         [Tooltip("Optional: a Transform on the TV screen to aim the camera at. Leave empty to skip pitch adjustment.")]
         [SerializeField] private Transform _screenTarget;
 
+        [Header("Sofa Position")]
+        [Tooltip("Optional: teleport player here when sitting down. Rotate this transform to face AWAY from the TV — used for the stand-up exit direction too.")]
+        [SerializeField] private Transform _sofaTransform;
+
+        [Header("Exit Position")]
+        [Tooltip("Optional: teleport player here when standing up after the activity. Rotate this transform to set the facing direction on exit.")]
+        [SerializeField] private Transform _exitTransform;
+
         [Header("TV Playback")]
         [SerializeField] private VideoPlayer _videoPlayer;
 
@@ -89,6 +97,15 @@ namespace LoopedIn.Interaction
 
         private IEnumerator SitDown()
         {
+            // Teleport player to sofa before the rotation/lower animation
+            if (_sofaTransform != null)
+            {
+                var cc = _playerRoot.GetComponent<CharacterController>();
+                if (cc != null) cc.enabled = false;
+                _playerRoot.position = _sofaTransform.position;
+                if (cc != null) cc.enabled = true;
+            }
+
             // Lock look for the automated rotation/lower
             if (_fpc != null) _fpc.LookLocked = true;
 
@@ -159,8 +176,20 @@ namespace LoopedIn.Interaction
             // Lock look during stand-up
             if (_fpc != null) _fpc.LookLocked = true;
 
-            // Only restore height — keep whatever pitch the player had while watching
             Vector3 startCamPos = _cameraTarget.localPosition;
+            Vector3 startRootPos = _playerRoot.position;
+            Quaternion startRootRot = _playerRoot.rotation;
+
+            // Determine exit position and facing
+            Transform exitRef = _exitTransform != null ? _exitTransform : _sofaTransform;
+            Vector3 targetRootPos = exitRef != null ? exitRef.position : startRootPos;
+            Quaternion targetRootRot = exitRef != null
+                ? Quaternion.Euler(0f, exitRef.eulerAngles.y, 0f)
+                : startRootRot;
+
+            // Disable CharacterController so we can smoothly move the root transform
+            var cc = _playerRoot.GetComponent<CharacterController>();
+            if (cc != null) cc.enabled = false;
 
             float elapsed = 0f;
             while (elapsed < _transitionDuration)
@@ -169,15 +198,21 @@ namespace LoopedIn.Interaction
                 float t = Mathf.SmoothStep(0f, 1f, elapsed / _transitionDuration);
 
                 _cameraTarget.localPosition = Vector3.Lerp(startCamPos, _cameraOriginalLocalPos, t);
+                _playerRoot.position = Vector3.Lerp(startRootPos, targetRootPos, t);
+                _playerRoot.rotation = Quaternion.Slerp(startRootRot, targetRootRot, t);
 
                 yield return null;
             }
 
             _cameraTarget.localPosition = _cameraOriginalLocalPos;
+            _playerRoot.position = targetRootPos;
+            _playerRoot.rotation = targetRootRot;
 
-            // Snap localRotation to match FPC's internal pitch so it's never left in a stale state
-            if (_fpc != null)
-                _cameraTarget.localRotation = Quaternion.Euler(_fpc.CinemachineTargetPitch, 0f, 0f);
+            if (cc != null) cc.enabled = true;
+
+            // Reset pitch so camera faces straight ahead
+            if (_fpc != null) _fpc.CinemachineTargetPitch = 0f;
+            _cameraTarget.localRotation = Quaternion.identity;
 
             // Unlock look — full control restored (movement re-enabled by PlayerMovementLocker)
             if (_fpc != null) _fpc.LookLocked = false;

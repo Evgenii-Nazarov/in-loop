@@ -25,6 +25,8 @@ namespace LoopedIn.Interaction
 
         private InteractableObject _currentInteractable;
 
+        public bool IsLookingAtInteractable => _currentInteractable != null;
+
         private bool TryResolvePlayerCamera()
         {
             if (_playerCamera != null)
